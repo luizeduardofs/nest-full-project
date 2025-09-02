@@ -35,6 +35,7 @@ export class TasksService {
         name: body.name,
         description: body.description,
         completed: false,
+        userId: body.userId,
       },
     });
 
@@ -55,7 +56,11 @@ export class TasksService {
       where: {
         id: findTask.id,
       },
-      data: body,
+      data: {
+        name: body.name ? body.name : findTask.name,
+        description: body.description ? body.description : findTask.description,
+        completed: body.completed ? body.completed : findTask.completed,
+      },
     });
 
     return task;
