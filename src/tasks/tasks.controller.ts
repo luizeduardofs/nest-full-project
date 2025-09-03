@@ -10,9 +10,11 @@ import {
   Patch,
   Post,
   Query,
+  UseGuards,
   UseInterceptors,
 } from "@nestjs/common";
 import { PaginationDto } from "src/common/dto/pagination.dto";
+import { AdminGuard } from "src/common/guards/admin.guard";
 import { CreateTaskInterceptor } from "src/common/interceptors/create-task.interceptor";
 import { HeaderInterceptor } from "src/common/interceptors/header.interceptor";
 import { LoggerInterceptor } from "src/common/interceptors/logger.interceptor";
@@ -21,6 +23,7 @@ import { UpdateTaskDto } from "./dto/update-task.dto";
 import { TasksService } from "./tasks.service";
 
 @Controller("tasks")
+@UseGuards(AdminGuard)
 export class TasksController {
   constructor(private readonly taskService: TasksService) {}
 
