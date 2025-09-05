@@ -7,8 +7,9 @@ import {
 import { LoggerMiddleware } from "./common/middlewares/logger.middleware";
 import { TasksModule } from "./tasks/tasks.module";
 import { UsersModule } from "./users/users.module";
+import { AuthModule } from './auth/auth.module';
 @Module({
-  imports: [TasksModule, UsersModule],
+  imports: [TasksModule, UsersModule, AuthModule],
   controllers: [],
   providers: [],
   exports: [],

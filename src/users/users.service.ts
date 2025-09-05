@@ -1,10 +1,14 @@
 import { HttpException, HttpStatus, Injectable } from "@nestjs/common";
+import { HashingServiceProtocol } from "src/auth/hash/hashing.service";
 import { PrismaService } from "src/prisma/prisma.service";
 import { CreateUserDto } from "./dto/create-user.dto";
 import { UpdateUserDto } from "./dto/update-user.dto";
 @Injectable()
 export class UsersService {
-  constructor(private db: PrismaService) {}
+  constructor(
+    private readonly db: PrismaService,
+    private readonly hashingService: HashingServiceProtocol
+  ) {}
 
   async findOne(id: number) {
     const user = await this.db.users.findUnique({
@@ -26,11 +30,12 @@ export class UsersService {
   }
 
   async create(body: CreateUserDto) {
+    const passwordHahs = await this.hashingService.hash(body.password);
     const user = await this.db.users.create({
       data: {
         name: body.name,
         email: body.email,
-        password: body.password,
+        password: passwordHahs,
       },
       omit: {
         password: true,
@@ -47,6 +52,14 @@ export class UsersService {
       },
     });
 
+    const dataUser: { name?: string; password?: string } = {
+      name: body.name ? body.name : user?.name,
+    };
+
+    if (body?.password) {
+      dataUser["password"] = await this.hashingService.hash(body.password);
+    }
+
     if (!user)
       throw new HttpException("Usuário não encontrado", HttpStatus.NOT_FOUND);
 
@@ -54,7 +67,7 @@ export class UsersService {
       where: {
         id: user.id,
       },
-      data: body,
+      data: dataUser,
       omit: {
         password: true,
       },

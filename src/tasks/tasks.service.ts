@@ -6,7 +6,7 @@ import { UpdateTaskDto } from "./dto/update-task.dto";
 
 @Injectable()
 export class TasksService {
-  constructor(private db: PrismaService) {}
+  constructor(private readonly db: PrismaService) {}
 
   async findAll(params: PaginationDto) {
     const { limit = 10, offset = 0 } = params;
