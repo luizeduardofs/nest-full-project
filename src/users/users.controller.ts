@@ -9,7 +9,9 @@ import {
   ParseIntPipe,
   Patch,
   Post,
+  UseGuards,
 } from "@nestjs/common";
+import { AuthTokenGuard } from "src/auth/guards/auth-token.guard";
 import { CreateUserDto } from "./dto/create-user.dto";
 import { UpdateUserDto } from "./dto/update-user.dto";
 import { UsersService } from "./users.service";
@@ -31,6 +33,7 @@ export class UsersController {
 
   @Patch("/:id")
   @HttpCode(HttpStatus.ACCEPTED)
+  @UseGuards(AuthTokenGuard)
   updateUser(
     @Param("id", ParseIntPipe) id: number,
     @Body() body: UpdateUserDto
