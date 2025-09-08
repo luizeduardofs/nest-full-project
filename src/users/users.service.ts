@@ -1,4 +1,5 @@
 import { HttpException, HttpStatus, Injectable } from "@nestjs/common";
+import { PayloadTokenDto } from "src/auth/dto/payload-token.dto";
 import { HashingServiceProtocol } from "src/auth/hash/hashing.service";
 import { PrismaService } from "src/prisma/prisma.service";
 import { CreateUserDto } from "./dto/create-user.dto";
@@ -45,7 +46,7 @@ export class UsersService {
     return user;
   }
 
-  async update(id: number, body: UpdateUserDto) {
+  async update(id: number, body: UpdateUserDto, token: PayloadTokenDto) {
     const user = await this.db.users.findUnique({
       where: {
         id: id,
@@ -63,6 +64,9 @@ export class UsersService {
     if (!user)
       throw new HttpException("Usuário não encontrado", HttpStatus.NOT_FOUND);
 
+    if (token.sub !== user.id)
+      throw new HttpException("Acesso negado", HttpStatus.UNAUTHORIZED);
+
     const updateUser = await this.db.users.update({
       where: {
         id: user.id,
@@ -76,7 +80,7 @@ export class UsersService {
     return updateUser;
   }
 
-  async delete(id: number) {
+  async delete(id: number, token: PayloadTokenDto) {
     const user = await this.db.users.findUnique({
       where: {
         id: id,
@@ -85,6 +89,9 @@ export class UsersService {
 
     if (!user)
       throw new HttpException("Usuário não encontrado", HttpStatus.NOT_FOUND);
+
+    if (token.sub !== user.id)
+      throw new HttpException("Acesso negado", HttpStatus.UNAUTHORIZED);
 
     await this.db.users.delete({
       where: {

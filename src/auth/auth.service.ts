@@ -19,12 +19,13 @@ export class AuthService {
     const user = await this.db.users.findUnique({
       where: {
         email: body.email,
+        active: true,
       },
     });
 
     if (!user)
       throw new HttpException(
-        "Email ou Senha incorretos",
+        "Falha ao autenticar o usuário",
         HttpStatus.UNAUTHORIZED
       );
 

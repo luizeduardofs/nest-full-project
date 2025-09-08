@@ -22,7 +22,7 @@ import { HashingServiceProtocol } from "./hash/hashing.service";
     },
     AuthService,
   ],
-  exports: [HashingServiceProtocol],
+  exports: [HashingServiceProtocol, JwtModule, ConfigModule],
   controllers: [AuthController],
 })
 export class AuthModule {}

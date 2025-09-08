@@ -11,7 +11,9 @@ import {
   Post,
   UseGuards,
 } from "@nestjs/common";
+import { PayloadTokenDto } from "src/auth/dto/payload-token.dto";
 import { AuthTokenGuard } from "src/auth/guards/auth-token.guard";
+import { TokenPayloadParam } from "src/auth/params/token-payload-param";
 import { CreateUserDto } from "./dto/create-user.dto";
 import { UpdateUserDto } from "./dto/update-user.dto";
 import { UsersService } from "./users.service";
@@ -36,14 +38,19 @@ export class UsersController {
   @UseGuards(AuthTokenGuard)
   updateUser(
     @Param("id", ParseIntPipe) id: number,
-    @Body() body: UpdateUserDto
+    @Body() body: UpdateUserDto,
+    @TokenPayloadParam() tokenPayload: PayloadTokenDto
   ) {
-    return this.userService.update(id, body);
+    return this.userService.update(id, body, tokenPayload);
   }
 
   @Delete("/:id")
   @HttpCode(HttpStatus.NO_CONTENT)
-  deleteUser(@Param("id", ParseIntPipe) id: number) {
-    return this.userService.delete(id);
+  @UseGuards(AuthTokenGuard)
+  deleteUser(
+    @Param("id", ParseIntPipe) id: number,
+    @TokenPayloadParam() tokenPayload: PayloadTokenDto
+  ) {
+    return this.userService.delete(id, tokenPayload);
   }
 }
