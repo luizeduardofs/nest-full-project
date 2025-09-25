@@ -4,6 +4,9 @@ import { HashingServiceProtocol } from "src/auth/hash/hashing.service";
 import { PrismaService } from "src/prisma/prisma.service";
 import { CreateUserDto } from "./dto/create-user.dto";
 import { UpdateUserDto } from "./dto/update-user.dto";
+
+import * as fs from "node:fs/promises";
+import * as path from "node:path";
 @Injectable()
 export class UsersService {
   constructor(
@@ -98,5 +101,51 @@ export class UsersService {
         id: user.id,
       },
     });
+  }
+
+  async uploadAvatarImage(
+    tokenPayload: PayloadTokenDto,
+    file: Express.Multer.File
+  ) {
+    try {
+      const fileExtension = path
+        .extname(file.originalname)
+        .toLowerCase()
+        .substring(1);
+
+      const fileName = `${tokenPayload.sub}.${fileExtension}`;
+      const fileLocale = path.resolve(process.cwd(), "files", fileName);
+
+      await fs.writeFile(fileLocale, file.buffer);
+
+      const user = await this.db.users.findFirst({
+        where: {
+          id: tokenPayload.sub,
+        },
+      });
+
+      if (!user)
+        throw new HttpException("Usuário não encontrado", HttpStatus.NOT_FOUND);
+
+      const updatedUser = await this.db.users.update({
+        where: {
+          id: user.id,
+        },
+        data: {
+          avatar: fileName,
+        },
+        omit: {
+          password: true,
+        },
+      });
+
+      return updatedUser;
+    } catch (error) {
+      console.error(error);
+      throw new HttpException(
+        "Falha au atualizar o avatar",
+        HttpStatus.BAD_REQUEST
+      );
+    }
   }
 }

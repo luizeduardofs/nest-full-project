@@ -6,11 +6,15 @@ import {
   HttpCode,
   HttpStatus,
   Param,
+  ParseFilePipeBuilder,
   ParseIntPipe,
   Patch,
   Post,
+  UploadedFile,
   UseGuards,
+  UseInterceptors,
 } from "@nestjs/common";
+import { FileInterceptor } from "@nestjs/platform-express";
 import { PayloadTokenDto } from "src/auth/dto/payload-token.dto";
 import { AuthTokenGuard } from "src/auth/guards/auth-token.guard";
 import { TokenPayloadParam } from "src/auth/params/token-payload-param";
@@ -52,5 +56,28 @@ export class UsersController {
     @TokenPayloadParam() tokenPayload: PayloadTokenDto
   ) {
     return this.userService.delete(id, tokenPayload);
+  }
+
+  @Post("/upload")
+  @HttpCode(HttpStatus.CREATED)
+  @UseInterceptors(FileInterceptor("file"))
+  @UseGuards(AuthTokenGuard)
+  async uploadAvatar(
+    @TokenPayloadParam() tokenPayload: PayloadTokenDto,
+    @UploadedFile(
+      new ParseFilePipeBuilder()
+        .addFileTypeValidator({
+          fileType: /jpeg|jpg|png/g,
+        })
+        .addMaxSizeValidator({
+          maxSize: 3 * (1024 * 1024),
+        })
+        .build({
+          errorHttpStatusCode: HttpStatus.UNPROCESSABLE_ENTITY,
+        })
+    )
+    file: Express.Multer.File
+  ) {
+    return this.userService.uploadAvatarImage(tokenPayload, file);
   }
 }
