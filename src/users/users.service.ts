@@ -140,8 +140,7 @@ export class UsersService {
       });
 
       return updatedUser;
-    } catch (error) {
-      console.error(error);
+    } catch (err) {
       throw new HttpException(
         "Falha au atualizar o avatar",
         HttpStatus.BAD_REQUEST
